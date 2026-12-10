@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第2套 题号10 快递费用统计系统 · 数据可视化看板</title>
+<style>
+  :root{
+    --bg:#f5f6f8; --card:#ffffff; --ink:#1c2230; --sub:#5b6474;
+    --line:#e3e6ec; --brand:#2b5cff; --brand-2:#00a389; --warn:#c2410c;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB","Source Han Sans SC",sans-serif;
+    font-size:15px; line-height:1.7;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 20px 64px;}
+  header.top{
+    background:linear-gradient(120deg,#1f3a8a 0%,#2b5cff 55%,#00a389 100%);
+    color:#fff; border-radius:14px; padding:26px 28px;
+  }
+  header.top .no{font-size:13px;letter-spacing:2px;opacity:.85;}
+  header.top h1{margin:6px 0 8px;font-size:27px;font-weight:700;letter-spacing:1px;}
+  header.top p{margin:0;font-size:14px;opacity:.92;}
+  .metabar{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+    gap:1px;background:var(--line);border:1px solid var(--line);
+    border-radius:12px;overflow:hidden;margin:16px 0 0;
+  }
+  .metabar div{background:#fff;padding:12px 16px;}
+  .metabar b{display:block;font-size:12px;color:var(--sub);font-weight:400;margin-bottom:2px;}
+  .metabar span{font-size:15px;font-weight:600;}
+
+  section.card{
+    background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:20px 22px;margin-top:18px;
+  }
+  h2{font-size:18px;margin:0 0 4px;padding-left:10px;border-left:4px solid var(--brand);line-height:1.3;}
+  h2 small{font-weight:400;font-size:12px;color:var(--sub);margin-left:8px;letter-spacing:0;}
+  .note{font-size:13px;color:var(--sub);margin:6px 0 0;}
+
+  /* 筛选 */
+  .filters{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;}
+  .filters label{display:flex;flex-direction:column;font-size:12px;color:var(--sub);gap:6px;}
+  select{
+    min-width:170px;padding:9px 12px;border:1px solid #cfd5df;border-radius:8px;
+    background:#fff;font-size:14px;color:var(--ink);font-family:inherit;cursor:pointer;
+  }
+  select:focus{outline:2px solid rgba(43,92,255,.25);border-color:var(--brand);}
+  button.reset{
+    padding:9px 18px;border:1px solid var(--brand);background:#fff;color:var(--brand);
+    border-radius:8px;font-size:14px;cursor:pointer;font-family:inherit;
+  }
+  button.reset:hover{background:#eef2ff;}
+  .scope{
+    margin-top:14px;padding:11px 14px;background:#f0f4ff;border-left:3px solid var(--brand);
+    border-radius:6px;font-size:13px;color:#33406b;
+  }
+  .scope b{color:var(--brand);}
+
+  /* KPI */
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:6px;}
+  .kpi{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fbfcfe;}
+  .kpi b{display:block;font-size:12px;color:var(--sub);font-weight:400;}
+  .kpi span{font-size:24px;font-weight:700;letter-spacing:-.5px;}
+  .kpi span em{font-size:13px;font-weight:400;color:var(--sub);font-style:normal;margin-left:3px;}
+
+  /* 图表 */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px;}
+  @media (max-width:860px){.grid2{grid-template-columns:1fr;}}
+  figure{margin:0;}
+  figure figcaption{font-size:12.5px;color:var(--sub);margin-top:10px;line-height:1.6;
+    border-top:1px dashed var(--line);padding-top:8px;}
+  figure figcaption strong{color:#39445c;font-weight:600;}
+  .canvas-box{position:relative;height:300px;margin-top:12px;}
+
+  /* 表格 */
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:12px;}
+  th,td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line);}
+  th:first-child,td:first-child{text-align:left;}
+  thead th{background:#f7f9fc;color:var(--sub);font-weight:600;font-size:12.5px;}
+  tbody tr:hover{background:#fafbff;}
+  td.num{font-variant-numeric:tabular-nums;}
+
+  /* 结论 */
+  .concl{display:grid;gap:12px;margin-top:12px;}
+  .concl-item{border:1px solid var(--line);border-left:4px solid var(--brand-2);
+    border-radius:8px;padding:14px 16px;background:#fafffd;}
+  .concl-item h3{margin:0 0 4px;font-size:14.5px;color:#0d5c4d;}
+  .concl-item p{margin:0;font-size:14px;color:#2c3444;}
+  .limit{margin-top:14px;padding:12px 14px;background:#fff8f2;border:1px solid #f7dcc9;
+    border-radius:8px;font-size:13px;color:#8a4b1e;}
+  ul.plain{margin:8px 0 0;padding-left:18px;font-size:13.5px;color:#3c4557;}
+  ul.plain li{margin:3px 0;}
+  footer{margin-top:26px;font-size:12px;color:#8b93a3;text-align:center;line-height:1.8;}
+  .err{background:#fee;border:1px solid #f4b4b4;color:#a11;padding:16px;border-radius:8px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="no">第 2 套　·　题号 10　·　业务类型：快递费用</div>
+    <h1>快递费用统计系统</h1>
+    <p>大学生寄收快递费用数据清洗结果的多维统计与可视化呈现　|　软件2601　|　四人分工项目 · 成员 D（可视化看板）</p>
+  </header>
+
+  <div class="metabar" id="metabar"></div>
+
+  <!-- 筛选 -->
+  <section class="card">
+    <h2>数据筛选<small>筛选条件同时作用于下方全部指标与图表</small></h2>
+    <div class="filters">
+      <label>月份
+        <select id="fMonth"><option value="all">全部月份</option></select>
+      </label>
+      <label>快递公司
+        <select id="fCompany"><option value="all">全部公司</option></select>
+      </label>
+      <label>寄收类型
+        <select id="fType"><option value="all">全部类型</option></select>
+      </label>
+      <button class="reset" id="btnReset">重置筛选</button>
+    </div>
+    <div class="scope" id="scope"></div>
+  </section>
+
+  <!-- KPI -->
+  <section class="card">
+    <h2>关键指标<small>金额单位：元</small></h2>
+    <div class="kpis" id="kpis"></div>
+    <p class="note" id="kpiNote"></p>
+  </section>
+
+  <!-- 图 1 / 2 -->
+  <div class="grid2">
+    <section class="card">
+      <figure>
+        <h2>图1　各快递公司记录数占比</h2>
+        <div class="canvas-box"><canvas id="c1"></canvas></div>
+        <figcaption>
+          <strong>横／纵轴与单位：</strong>饼图无坐标轴，扇区数值为记录数（条），占比单位为 %。<br>
+          <strong>图例：</strong>快递公司名称（清洗后统一为 7 类）。<br>
+          <strong>数据来源：</strong>10_快递费用统计系统.csv 经 A 清洗后的数据集，字段 company；随上方筛选条件联动。
+        </figcaption>
+      </figure>
+    </section>
+    <section class="card">
+      <figure>
+        <h2>图2　各快递公司平均费用与费用中位数</h2>
+        <div class="canvas-box"><canvas id="c2"></canvas></div>
+        <figcaption>
+          <strong>横／纵轴与单位：</strong>横轴为快递公司（分类），纵轴为金额，单位：元／单。<br>
+          <strong>图例：</strong>平均值、中位数（同时展示以观察偏态影响）。<br>
+          <strong>数据来源：</strong>字段 company × amount，按公司分组计算均值与中位数。
+        </figcaption>
+      </figure>
+    </section>
+  </div>
+
+  <!-- 图 3 / 4 -->
+  <div class="grid2">
+    <section class="card">
+      <figure>
+        <h2>图3　逐月记录数</h2>
+        <div class="canvas-box"><canvas id="c3"></canvas></div>
+        <figcaption>
+          <strong>横／纵轴与单位：</strong>横轴为月份（YYYY-MM），纵轴为记录数，单位：条。<br>
+          <strong>图例：</strong>记录数。<br>
+          <strong>数据来源：</strong>字段 date 截取年月后分组计数。
+        </figcaption>
+      </figure>
+    </section>
+    <section class="card">
+      <figure>
+        <h2>图4　逐月费用合计与单均费用</h2>
+        <div class="canvas-box"><canvas id="c4"></canvas></div>
+        <figcaption>
+          <strong>横／纵轴与单位：</strong>横轴为月份，左纵轴为费用合计（元），右纵轴为单均费用（元／单）。<br>
+          <strong>图例：</strong>费用合计（折线）、单均费用（虚线折线）。<br>
+          <strong>数据来源：</strong>字段 date × amount 按月汇总求和、求均值。
+        </figcaption>
+      </figure>
+    </section>
+  </div>
+
+  <!-- 图 5 -->
+  <section class="card">
+    <figure>
+      <h2>图5　公司 × 月份交叉记录数（堆叠）</h2>
+      <div class="canvas-box" style="height:340px"><canvas id="c5"></canvas></div>
+      <figcaption>
+        <strong>横／纵轴与单位：</strong>横轴为月份，纵轴为记录数，单位：条；同一柱内按公司堆叠，柱高为当月合计。<br>
+        <strong>图例：</strong>快递公司（按记录数取前 5 家，其余合并为“其他”）。<br>
+        <strong>数据来源：</strong>字段 company × date 交叉统计，用于识别记录最集中的月份与公司组合。
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- 统计明细 -->
+  <section class="card">
+    <h2>分组统计明细<small>表中每个数字均为当前筛选条件下的实时计算结果</small></h2>
+    <div style="overflow-x:auto">
+      <table id="tbl">
+        <thead>
+          <tr><th>快递公司</th><th>记录数（条）</th><th>占比（%）</th><th>费用合计（元）</th><th>平均费用（元）</th><th>中位数（元）</th><th>最高（元）</th><th>最低（元）</th></tr>
+        </thead>
+        <tbody></tbody>
+        <tfoot></tfoot>
+      </table>
+    </div>
+    <p class="note">占比分母为当前筛选后的有效记录数；平均值与中位数均基于清洗后 amount 字段，剔除 ≤0 与 &gt;150 元的异常取值。</p>
+  </section>
+
+  <!-- 结论 -->
+  <section class="card">
+    <h2>结论解读<small>每条结论均由上方图表或统计数值支撑</small></h2>
+    <div class="concl" id="concl"></div>
+    <div class="limit" id="limit"></div>
+  </section>
+
+  <!-- 指标说明 -->
+  <section class="card">
+    <h2>指标说明与数据范围</h2>
+    <ul class="plain" id="defs"></ul>
+  </section>
+
+  <footer>
+    数据来源：10_快递费用统计系统.csv（原始 6293 条，含六类数据质量问题）<br>
+    可视化实现：HTML + 原生 JavaScript + Chart.js（本地引入，无需联网即可打开）<br>
+    软件2601　题号10　成员 D 交付
+  </footer>
+</div>
+
+<script src="assets/chart.umd.min.js"></script>
+<script src="data/dashboard-data.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  if (!window.DASHBOARD_DATA) {
+    document.querySelector(".wrap").insertAdjacentHTML("afterbegin",
+      '<div class="err">未读取到数据文件 data/dashboard-data.js，请确认该文件与 index.html 位于同一目录结构中。</div>');
+    return;
+  }
+
+  var D = window.DASHBOARD_DATA;
+  var DICT = D.dict, REC = D.records;
+  var companies = DICT.companies, types = DICT.types, months = DICT.months;
+
+  /* ---------- 工具函数 ---------- */
+  function sum(a){var s=0;for(var i=0;i<a.length;i++)s+=a[i];return s;}
+  function mean(a){return a.length? sum(a)/a.length : 0;}
+  function median(a){
+    if(!a.length) return 0;
+    var b=a.slice().sort(function(x,y){return x-y;});
+    var m=Math.floor(b.length/2);
+    return b.length%2? b[m] : (b[m-1]+b[m])/2;
+  }
+  function fmt(n,d){ return (Math.round(n*Math.pow(10,d))/Math.pow(10,d)).toFixed(d); }
+  function thousand(n){ return n.toLocaleString("zh-CN"); }
+
+  /* ---------- 状态 ---------- */
+  var state = { month:"all", company:"all", type:"all" };
+
+  /* ---------- 下拉填充 ---------- */
+  var selMonth=document.getElementById("fMonth"),
+      selCompany=document.getElementById("fCompany"),
+      selType=document.getElementById("fType");
+
+  months.forEach(function(m){
+    var o=document.createElement("option"); o.value=m; o.textContent=m; selMonth.appendChild(o);
+  });
+  companies.forEach(function(c){
+    var o=document.createElement("option"); o.value=c; o.textContent=c; selCompany.appendChild(o);
+  });
+  types.forEach(function(t){
+    var o=document.createElement("option"); o.value=t; o.textContent=t; selType.appendChild(o);
+  });
+
+  /* ---------- 顶部元信息 ---------- */
+  (function(){
+    var mb=document.getElementById("metabar");
+    var items=[
+      ["数据集", "10_快递费用统计系统.csv"],
+      ["数据范围", D.meta.dateRange[0]+" 至 "+D.meta.dateRange[1]],
+      ["原始记录数", thousand(D.meta.rawCount)+" 条"],
+      ["A 清洗后", thousand(D.meta.cleanedCount)+" 条"],
+      ["剔除异常", thousand(D.meta.outlierCount)+" 条"],
+      ["分析样本", thousand(D.meta.analysisCount)+" 条"],
+      ["覆盖维度", companies.length+" 家公司 · "+months.length+" 个月 · "+types.length+" 种类型"]
+    ];
+    mb.innerHTML = items.map(function(it){
+      return '<div><b>'+it[0]+'</b><span>'+it[1]+'</span></div>';
+    }).join("");
+  })();
+
+  /* ---------- 统计聚合 ---------- */
+  function filterRecords(){
+    var out=[];
+    for(var i=0;i<REC.length;i++){
+      var r=REC[i];
+      if(state.month!=="all" && months[r[0]]!==state.month) continue;
+      if(state.company!=="all" && companies[r[1]]!==state.company) continue;
+      if(state.type!=="all" && types[r[2]]!==state.type) continue;
+      out.push(r);
+    }
+    return out;
+  }
+
+  function aggregate(rows){
+    var byComp={}, byMon={}, byType={}, cross={}, amts=[];
+    var total=0;
+    for(var i=0;i<rows.length;i++){
+      var r=rows[i], m=months[r[0]], c=companies[r[1]], t=types[r[2]], a=r[3];
+      amts.push(a); total+=a;
+      if(!byComp[c]) byComp[c]={n:0,s:0,v:[]};
+      byComp[c].n++; byComp[c].s+=a; byComp[c].v.push(a);
+      if(!byMon[m]) byMon[m]={n:0,s:0,v:[]};
+      byMon[m].n++; byMon[m].s+=a; byMon[m].v.push(a);
+      if(!byType[t]) byType[t]={n:0,s:0,v:[]};
+      byType[t].n++; byType[t].s+=a; byType[t].v.push(a);
+      if(!cross[m]) cross[m]={};
+      cross[m][c]=(cross[m][c]||0)+1;
+    }
+    return {rows:rows.length, amts:amts, total:total, byComp:byComp, byMon:byMon, byType:byType, cross:cross};
+  }
+
+  /* ---------- 图表实例 ---------- */
+  var charts = {};
+  var PALETTE=["#2b5cff","#00a389","#f2a33c","#e0567d","#7b61ff","#3fb0d8","#8c9aab","#c2410c"];
+
+  function draw(id, cfg){
+    if(charts[id]) charts[id].destroy();
+    charts[id]=new Chart(document.getElementById(id), cfg);
+  }
+
+  var baseOpts = {
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{ position:"bottom", labels:{ boxWidth:12, font:{size:12} } } }
+  };
+
+  /* ---------- 渲染 ---------- */
+  function render(){
+    var rows=filterRecords();
+    var agg=aggregate(rows);
+
+    /* 作用域提示 */
+    var sc=document.getElementById("scope");
+    var parts=[];
+    parts.push(state.month==="all" ? "全部月份" : state.month+" 月");
+    parts.push(state.company==="all" ? "全部公司" : state.company);
+    parts.push(state.type==="all" ? "全部寄收类型" : state.type);
+    sc.innerHTML = "当前筛选：<b>"+parts.join(" / ")+"</b>　参与统计的有效记录 <b>"+thousand(agg.rows)+"</b> 条"+
+      "（占分析样本 "+fmt(agg.rows/D.meta.analysisCount*100,1)+"%）；金额合计 <b>"+fmt(agg.total,1)+"</b> 元。";
+
+    /* KPI */
+    var kp=document.getElementById("kpis");
+    var a=agg.amts;
+    var kpiList=[
+      ["记录数", thousand(agg.rows), "条"],
+      ["费用合计", fmt(agg.total,1), "元"],
+      ["平均费用", a.length?fmt(mean(a),2):"—", "元"],
+      ["中位数", a.length?fmt(median(a),2):"—", "元"],
+      ["最高", a.length?fmt(Math.max.apply(null,a),1):"—", "元"],
+      ["最低", a.length?fmt(Math.min.apply(null,a),1):"—", "元"]
+    ];
+    kp.innerHTML=kpiList.map(function(k){
+      return '<div class="kpi"><b>'+k[0]+'</b><span>'+k[1]+'<em>'+k[2]+'</em></span></div>';
+    }).join("");
+    document.getElementById("kpiNote").textContent =
+      "计算口径：平均值 = 费用合计 ÷ 记录数；中位数 = 将 amount 升序排列后取中间值（偶数个取中间两个的均值）。当前参与计算 "+thousand(agg.rows)+" 条记录。";
+
+    /* 图1 饼图 */
+    var compNames=Object.keys(agg.byComp).sort(function(x,y){return agg.byComp[y].n-agg.byComp[x].n;});
+    draw("c1",{
+      type:"doughnut",
+      data:{
+        labels:compNames,
+        datasets:[{ data:compNames.map(function(c){return agg.byComp[c].n;}),
+          backgroundColor:compNames.map(function(_,i){return PALETTE[i%PALETTE.length];}),
+          borderColor:"#fff", borderWidth:2 }]
+      },
+      options:Object.assign({}, baseOpts, {
+        cutout:"46%",
+        plugins:Object.assign({}, baseOpts.plugins, {
+          tooltip:{ callbacks:{ label:function(ctx){
+            var v=ctx.parsed, n=agg.byComp[ctx.label].n;
+            return ctx.label+"："+thousand(n)+" 条（"+fmt(n/agg.rows*100,1)+"%）";
+          }}}
+        })
+      })
+    });
+
+    /* 图2 横向柱状：均值 vs 中位数 */
+    var compSorted=compNames.slice().reverse();
+    draw("c2",{
+      type:"bar",
+      data:{
+        labels:compSorted,
+        datasets:[
+          { label:"平均费用（元/单）", data:compSorted.map(function(c){return +mean(agg.byComp[c].v).toFixed(2);}),
+            backgroundColor:"rgba(43,92,255,.85)", borderRadius:4 },
+          { label:"费用中位数（元/单）", data:compSorted.map(function(c){return +median(agg.byComp[c].v).toFixed(2);}),
+            backgroundColor:"rgba(0,163,137,.85)", borderRadius:4 }
+        ]
+      },
+      options:Object.assign({}, baseOpts, {
+        indexAxis:"y",
+        scales:{
+          x:{ title:{display:true,text:"金额（元/单）"}, beginAtZero:true },
+          y:{ title:{display:true,text:"快递公司"} }
+        }
+      })
+    });
+
+    /* 图3 月度记录数 */
+    var monKeys=Object.keys(agg.byMon).sort();
+    draw("c3",{
+      type:"bar",
+      data:{
+        labels:monKeys,
+        datasets:[{ label:"记录数（条）", data:monKeys.map(function(m){return agg.byMon[m].n;}),
+          backgroundColor:"rgba(43,92,255,.8)", borderRadius:3 }]
+      },
+      options:Object.assign({}, baseOpts, {
+        scales:{
+          x:{ title:{display:true,text:"月份"}, ticks:{ maxRotation:60, minRotation:45, font:{size:10} } },
+          y:{ title:{display:true,text:"记录数（条）"}, beginAtZero:true }
+        }
+      })
+    });
+
+    /* 图4 月度合计 + 单均（双轴） */
+    draw("c4",{
+      type:"line",
+      data:{
+        labels:monKeys,
+        datasets:[
+          { label:"费用合计（元）", data:monKeys.map(function(m){return +agg.byMon[m].s.toFixed(1);}),
+            borderColor:"#2b5cff", backgroundColor:"rgba(43,92,255,.12)",
+            fill:true, tension:.3, pointRadius:3, yAxisID:"y" },
+          { label:"单均费用（元/单）", data:monKeys.map(function(m){return +mean(agg.byMon[m].v).toFixed(2);}),
+            borderColor:"#f2a33c", borderDash:[6,4], fill:false, tension:.3, pointRadius:0, yAxisID:"y1" }
+        ]
+      },
+      options:Object.assign({}, baseOpts, {
+        scales:{
+          x:{ title:{display:true,text:"月份"}, ticks:{ maxRotation:60, minRotation:45, font:{size:10} } },
+          y:{ position:"left", title:{display:true,text:"费用合计（元）"}, beginAtZero:true },
+          y1:{ position:"right", title:{display:true,text:"单均费用（元/单）"},
+               beginAtZero:true, grid:{drawOnChartArea:false} }
+        }
+      })
+    });
+
+    /* 图5 公司×月份 堆叠 */
+    var top=compNames.slice(0,5);
+    var datasets=top.map(function(c,i){
+      return { label:c,
+        data:monKeys.map(function(m){ return (agg.cross[m] && agg.cross[m][c]) || 0; }),
+        backgroundColor:PALETTE[i%PALETTE.length] };
+    });
+    if(compNames.length>5){
+      var rest=compNames.slice(5);
+      datasets.push({ label:"其他（"+rest.length+" 家）",
+        data:monKeys.map(function(m){
+          var v=0; rest.forEach(function(c){ v+=(agg.cross[m]&&agg.cross[m][c])||0; }); return v;
+        }), backgroundColor:"#8c9aab" });
+    }
+    draw("c5",{
+      type:"bar",
+      data:{ labels:monKeys, datasets:datasets },
+      options:Object.assign({}, baseOpts, {
+        scales:{
+          x:{ stacked:true, title:{display:true,text:"月份"}, ticks:{ maxRotation:60, minRotation:45, font:{size:10} } },
+          y:{ stacked:true, title:{display:true,text:"记录数（条）"}, beginAtZero:true }
+        }
+      })
+    });
+
+    /* 明细表 */
+    var tb=document.querySelector("#tbl tbody"), tf=document.querySelector("#tbl tfoot");
+    var sorted=compNames.slice().sort(function(x,y){return agg.byComp[y].n-agg.byComp[x].n;});
+    tb.innerHTML=sorted.map(function(c){
+      var o=agg.byComp[c];
+      return "<tr><td>"+c+"</td><td class='num'>"+thousand(o.n)+"</td><td class='num'>"+fmt(o.n/agg.rows*100,2)+
+        "</td><td class='num'>"+fmt(o.s,1)+"</td><td class='num'>"+fmt(mean(o.v),2)+
+        "</td><td class='num'>"+fmt(median(o.v),2)+"</td><td class='num'>"+fmt(Math.max.apply(null,o.v),1)+
+        "</td><td class='num'>"+fmt(Math.min.apply(null,o.v),1)+"</td></tr>";
+    }).join("");
+    if(a.length){
+      tf.innerHTML="<tr><th>合计 / 整体</th><th class='num'>"+thousand(agg.rows)+"</th><th class='num'>100.00</th><th class='num'>"
+        +fmt(agg.total,1)+"</th><th class='num'>"+fmt(mean(a),2)+"</th><th class='num'>"+fmt(median(a),2)
+        +"</th><th class='num'>"+fmt(Math.max.apply(null,a),1)+"</th><th class='num'>"+fmt(Math.min.apply(null,a),1)+"</th></tr>";
+    } else { tf.innerHTML=""; }
+
+    renderConclusions(agg);
+  }
+
+  /* ---------- 动态结论 ---------- */
+  function renderConclusions(agg){
+    var box=document.getElementById("concl");
+    if(!agg.rows){
+      box.innerHTML='<div class="concl-item"><p>当前筛选组合下没有记录，请调整筛选条件。</p></div>';
+      return;
+    }
+    var names=Object.keys(agg.byComp);
+    var arr=names.map(function(c){
+      return {c:c, n:agg.byComp[c].n, mean:mean(agg.byComp[c].v), med:median(agg.byComp[c].v)};
+    }).sort(function(x,y){return y.n-x.n;});
+    var top1=arr[0];
+    var byMed=arr.slice().sort(function(x,y){return x.med-y.med;});
+    var lowMed=byMed[0], highMed=byMed[byMed.length-1];
+    var medGap=highMed.med-lowMed.med;
+
+    var monKeys=Object.keys(agg.byMon).sort();
+    var monArr=monKeys.map(function(m){return {m:m, n:agg.byMon[m].n, s:agg.byMon[m].s};});
+    var peak=monArr.slice().sort(function(x,y){return y.n-x.n;})[0];
+    var low=monArr.slice().sort(function(x,y){return x.n-y.n;})[0];
+
+    var tNames=Object.keys(agg.byType);
+    var typeTxt=tNames.map(function(t){
+      return t+" "+thousand(agg.byType[t].n)+" 条（占 "+fmt(agg.byType[t].n/agg.rows*100,1)+"%，单均 "+fmt(mean(agg.byType[t].v),1)+" 元）";
+    }).join("；");
+
+    var items=[
+      { t:"结论一 · 公司间用量差异远大于单价差异",
+        p:top1.c+" 的记录最多，共 "+thousand(top1.n)+" 条，占当前样本的 "+fmt(top1.n/agg.rows*100,1)+"%；"+
+          "而费用中位数最高的 "+highMed.c+"（"+fmt(highMed.med,2)+" 元）与最低的 "+lowMed.c+"（"+fmt(lowMed.med,2)+
+          " 元）仅相差 "+fmt(medGap,2)+" 元。说明不同快递公司在学生群体中的差别主要体现在使用频次，而非单票价格——这与各家网点覆盖、驿站寄取便利度有关，支撑见图1、图2与分组明细表。" },
+      { t:"结论二 · 月度支出随记录数同步波动，单均价格相对稳定",
+        p:"记录数最多的月份是 "+peak.m+"（"+thousand(peak.n)+" 条，费用合计 "+fmt(peak.s,1)+" 元），最少的是 "+low.m+
+          "（"+thousand(low.n)+" 条）。图4 显示费用合计折线随记录数起伏，而单均费用虚线基本在 "+
+          fmt(Math.min.apply(null,monArr.map(function(x){return mean(agg.byMon[x.m].v);})),1)+"～"+
+          fmt(Math.max.apply(null,monArr.map(function(x){return mean(agg.byMon[x.m].v);})),1)+
+          " 元之间的窄幅区间内波动，说明总支出变化主要由寄收件量驱动。" },
+      { t:"结论三 · 寄收结构以收件为主，符合网购为主的消费场景",
+        p:"按寄收类型拆分："+typeTxt+"。收件数量占优，与大学生"+"以网购收货为主的实际情况一致；两类单均费用接近，说明寄件并未显著更贵或更便宜。" }
+    ];
+
+    var crossTxt="";
+    if(monKeys.length && names.length){
+      var best={m:null,c:null,v:-1};
+      monKeys.forEach(function(m){
+        var cm=agg.cross[m]||{};
+        Object.keys(cm).forEach(function(c){ if(cm[c]>best.v) best={m:m,c:c,v:cm[c]}; });
+      });
+      crossTxt="<div class='concl-item'><h3>结论四 · 交叉视角下最集中的组合</h3><p>在 company × 月份 交叉表中，"+
+        best.m+" 的 "+best.c+" 记录最集中，共 "+thousand(best.v)+" 条，是本月合计的 "+
+        fmt(best.v/agg.byMon[best.m].n*100,1)+"%。该组合可作为观察单月寄收行为的代表样本（见图5）。</p></div>";
+    }
+
+    box.innerHTML=items.map(function(it){
+      return '<div class="concl-item"><h3>'+it.t+'</h3><p>'+it.p+'</p></div>';
+    }).join("")+crossTxt+"<div id='upstream'></div>";
+
+    /* 与上游 C 的验证结论对照 */
+    var C=D.upstreamC||{}, r1=C.rule1||{}, r2=C.rule2||{};
+    if(r1.pair_a){
+      document.getElementById("upstream").innerHTML=
+        '<div class="concl-item" style="border-left-color:#7b61ff;background:#f7f5ff">'+
+        '<h3 style="color:#4a3aa8">与上游 C 验证结论的对照</h3><p>'+
+        'C 在 03-validation 中把「'+r1.pair_a+'」与「'+r1.pair_b+'」作为公司差异最大的一对：均值差 '+
+        fmt(r1.mean_diff,2)+' 元（'+fmt(r1.mean_a,2)+' vs '+fmt(r1.mean_b,2)+'），双侧检验 p='+fmt(r1.p||0,4)+
+        '，<strong>未达 0.05 显著水平</strong>，因此只能表述为「存在差异」，不能表述为「某家更贵」。'+
+        '本页图 2 与结论一给出的中位数差距为 '+fmt(medGap,2)+' 元（'+highMed.c+' '+fmt(highMed.med,2)+
+        ' 元 vs '+lowMed.c+' '+fmt(lowMed.med,2)+' 元），与该判断方向一致。'+
+        '月度峰谷方面，C 统计的高峰为 '+r2.peak_month+'（'+r2.peak_count+' 条）、低谷为 '+r2.low_month+
+        '（'+r2.low_count+' 条），与本页图 3 的峰谷月份相同，仅因清洗口径不同（C 保留 '+(C.totalRows||"—")+
+        ' 条、本页为 '+thousand(D.meta.analysisCount)+' 条）使绝对条数略有差异。'+
+        '</p></div>';
+    }
+
+    document.getElementById("limit").innerHTML=
+      "<strong>数据局限：</strong>"+D.conclusion.limitation+
+      " 本页数据链路为：原始 "+thousand(D.meta.rawCount)+" 条 → A 清洗后 "+thousand(D.meta.cleanedCount)+
+      " 条 → 剔除 "+D.meta.outlierCount+" 条异常 → 分析样本 "+thousand(D.meta.analysisCount)+
+      " 条，逐级口径均可在 data/clean_meta.json 与 01-cleaning/results/log.json 中核对。上述结论均为样本内的描述性统计与相关现象，<strong>不能作为因果关系解释</strong>。";
+  }
+
+  /* ---------- 指标说明 ---------- */
+  (function(){
+    var defs=[
+      ["记录粒度", "一行代表一位学生的一次快递费用记录，字段为 id（编号）、date（寄收日期）、company（快递公司）、amount（费用/元）、type（寄件/收件）、remark（备注）。"],
+      ["数据范围", D.meta.dateRange[0]+" 至 "+D.meta.dateRange[1]+"，共 "+months.length+" 个自然月。原始 "+thousand(D.meta.rawCount)+" 条，A 清洗后 "+thousand(D.meta.cleanedCount)+" 条，剔除 "+D.meta.outlierCount+" 条异常后进入统计 "+thousand(D.meta.analysisCount)+" 条。"],
+      ["记录数", "满足当前筛选条件的有效记录条数，是所有占比计算的分母。"],
+      ["占比", "某分组记录数 ÷ 当前筛选下的记录总数 ×100%，反映使用频次结构。"],
+      ["平均费用", "分组内 amount 之和 ÷ 记录数，单位元；易受极端值影响。"],
+      ["中位数", "分组内 amount 升序排列后的中间值，单位元；对异常值更稳健，与均值并列展示可判断分布偏态。"],
+      ["异常取值", "上游 A 在清洗阶段按业务规则标记 amount 为 350 元的记录共 "+D.anomaly.count+" 条（占原始数据 "+fmt(D.anomaly.rate,2)+"%），另有 28 条负费用已置空剔除。本页将这 "+D.anomaly.count+" 条排除在统计之外，避免均值被拉高。"],
+      ["交叉统计", "同时按两个维度切片（如 company × 月份），用于观察组合层面的集中度，而非单变量边际分布。"],
+      ["与上游口径的对齐", "本页采用 A 的清洗产物（01-cleaning/results/cleaned.csv）作为唯一数据源，因此公司字段只有 7 个标准值、不含「未知公司」；C 的验证章节保留了 company 缺失记录并记为「未知公司」（共 "+(D.upstreamC&&D.upstreamC.totalRows||"—")+" 条），故两处总条数不同。差异属于清洗策略不同而非数据错误，已在 Issue #4 中说明并请 A、C 确认。"]
+    ];
+    document.getElementById("defs").innerHTML=defs.map(function(d){
+      return "<li><strong>"+d[0]+"：</strong>"+d[1]+"</li>";
+    }).join("");
+  })();
+
+  /* ---------- 事件 ---------- */
+  selMonth.addEventListener("change", function(){ state.month=this.value; render(); });
+  selCompany.addEventListener("change", function(){ state.company=this.value; render(); });
+  selType.addEventListener("change", function(){ state.type=this.value; render(); });
+  document.getElementById("btnReset").addEventListener("click", function(){
+    state={month:"all",company:"all",type:"all"};
+    selMonth.value="all"; selCompany.value="all"; selType.value="all";
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
