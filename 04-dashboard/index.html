@@ -163,23 +163,23 @@
   <div class="grid2">
     <section class="card">
       <figure>
-        <h2>图3　逐月记录数</h2>
+        <h2>图3　逐月记录数与费用合计（折线）</h2>
         <div class="canvas-box"><canvas id="c3"></canvas></div>
         <figcaption>
-          <strong>横／纵轴与单位：</strong>横轴为月份（YYYY-MM），纵轴为记录数，单位：条。<br>
-          <strong>图例：</strong>记录数。<br>
-          <strong>数据来源：</strong>字段 date 截取年月后分组计数。
+          <strong>横／纵轴与单位：</strong>横轴为月份（YYYY-MM）；左纵轴为记录数，单位：条；右纵轴为费用合计，单位：元。<br>
+          <strong>图例：</strong>记录数（实线折线，左轴）、费用合计（虚线折线，右轴）。<br>
+          <strong>数据来源：</strong>字段 date 截取年月后分组计数，date × amount 分组求和。
         </figcaption>
       </figure>
     </section>
     <section class="card">
       <figure>
-        <h2>图4　逐月费用合计与单均费用</h2>
+        <h2>图4　逐月单均费用</h2>
         <div class="canvas-box"><canvas id="c4"></canvas></div>
         <figcaption>
-          <strong>横／纵轴与单位：</strong>横轴为月份，左纵轴为费用合计（元），右纵轴为单均费用（元／单）。<br>
-          <strong>图例：</strong>费用合计（折线）、单均费用（虚线折线）。<br>
-          <strong>数据来源：</strong>字段 date × amount 按月汇总求和、求均值。
+          <strong>横／纵轴与单位：</strong>横轴为月份，纵轴为单均费用，单位：元／单。<br>
+          <strong>图例：</strong>单均费用（折线）、整体均值参考线（虚线）。<br>
+          <strong>数据来源：</strong>字段 date × amount 按月求均值，用于观察价格水平是否稳定。
         </figcaption>
       </figure>
     </section>
@@ -415,42 +415,48 @@
       })
     });
 
-    /* 图3 月度记录数 */
+    /* 图3 月度记录数 + 费用合计（双轴折线） */
     var monKeys=Object.keys(agg.byMon).sort();
     draw("c3",{
-      type:"bar",
-      data:{
-        labels:monKeys,
-        datasets:[{ label:"记录数（条）", data:monKeys.map(function(m){return agg.byMon[m].n;}),
-          backgroundColor:"rgba(43,92,255,.8)", borderRadius:3 }]
-      },
-      options:Object.assign({}, baseOpts, {
-        scales:{
-          x:{ title:{display:true,text:"月份"}, ticks:{ maxRotation:60, minRotation:45, font:{size:10} } },
-          y:{ title:{display:true,text:"记录数（条）"}, beginAtZero:true }
-        }
-      })
-    });
-
-    /* 图4 月度合计 + 单均（双轴） */
-    draw("c4",{
       type:"line",
       data:{
         labels:monKeys,
         datasets:[
-          { label:"费用合计（元）", data:monKeys.map(function(m){return +agg.byMon[m].s.toFixed(1);}),
-            borderColor:"#2b5cff", backgroundColor:"rgba(43,92,255,.12)",
+          { label:"记录数（条）", data:monKeys.map(function(m){return agg.byMon[m].n;}),
+            borderColor:"#2b5cff", backgroundColor:"rgba(43,92,255,.10)",
             fill:true, tension:.3, pointRadius:3, yAxisID:"y" },
-          { label:"单均费用（元/单）", data:monKeys.map(function(m){return +mean(agg.byMon[m].v).toFixed(2);}),
-            borderColor:"#f2a33c", borderDash:[6,4], fill:false, tension:.3, pointRadius:0, yAxisID:"y1" }
+          { label:"费用合计（元）", data:monKeys.map(function(m){return +agg.byMon[m].s.toFixed(1);}),
+            borderColor:"#00a389", borderDash:[6,4], fill:false, tension:.3, pointRadius:0, yAxisID:"y1" }
         ]
       },
       options:Object.assign({}, baseOpts, {
         scales:{
           x:{ title:{display:true,text:"月份"}, ticks:{ maxRotation:60, minRotation:45, font:{size:10} } },
-          y:{ position:"left", title:{display:true,text:"费用合计（元）"}, beginAtZero:true },
-          y1:{ position:"right", title:{display:true,text:"单均费用（元/单）"},
+          y:{ position:"left", title:{display:true,text:"记录数（条）"}, beginAtZero:true },
+          y1:{ position:"right", title:{display:true,text:"费用合计（元）"},
                beginAtZero:true, grid:{drawOnChartArea:false} }
+        }
+      })
+    });
+
+    /* 图4 月度单均费用 */
+    var overallMean=mean(agg.amts);
+    draw("c4",{
+      type:"line",
+      data:{
+        labels:monKeys,
+        datasets:[
+          { label:"单均费用（元/单）", data:monKeys.map(function(m){return +mean(agg.byMon[m].v).toFixed(2);}),
+            borderColor:"#f2a33c", backgroundColor:"rgba(242,163,60,.14)",
+            fill:true, tension:.3, pointRadius:3 },
+          { label:"整体均值 "+fmt(overallMean,2)+" 元", data:monKeys.map(function(){return +overallMean.toFixed(2);}),
+            borderColor:"#8c9aab", borderDash:[4,4], fill:false, pointRadius:0, borderWidth:1.5 }
+        ]
+      },
+      options:Object.assign({}, baseOpts, {
+        scales:{
+          x:{ title:{display:true,text:"月份"}, ticks:{ maxRotation:60, minRotation:45, font:{size:10} } },
+          y:{ title:{display:true,text:"单均费用（元/单）"}, beginAtZero:true }
         }
       })
     });
@@ -532,10 +538,10 @@
           " 元）仅相差 "+fmt(medGap,2)+" 元。说明不同快递公司在学生群体中的差别主要体现在使用频次，而非单票价格——这与各家网点覆盖、驿站寄取便利度有关，支撑见图1、图2与分组明细表。" },
       { t:"结论二 · 月度支出随记录数同步波动，单均价格相对稳定",
         p:"记录数最多的月份是 "+peak.m+"（"+thousand(peak.n)+" 条，费用合计 "+fmt(peak.s,1)+" 元），最少的是 "+low.m+
-          "（"+thousand(low.n)+" 条）。图4 显示费用合计折线随记录数起伏，而单均费用虚线基本在 "+
+          "（"+thousand(low.n)+" 条）。图3 中记录数折线与费用合计折线同向起伏，而图4 的单均费用基本在 "+
           fmt(Math.min.apply(null,monArr.map(function(x){return mean(agg.byMon[x.m].v);})),1)+"～"+
           fmt(Math.max.apply(null,monArr.map(function(x){return mean(agg.byMon[x.m].v);})),1)+
-          " 元之间的窄幅区间内波动，说明总支出变化主要由寄收件量驱动。" },
+          " 元之间的窄幅区间内贴近整体均值 "+fmt(mean(agg.amts),2)+" 元，说明总支出变化主要由寄收件量驱动，而不是单价涨跌。" },
       { t:"结论三 · 寄收结构以收件为主，符合网购为主的消费场景",
         p:"按寄收类型拆分："+typeTxt+"。收件数量占优，与大学生"+"以网购收货为主的实际情况一致；两类单均费用接近，说明寄件并未显著更贵或更便宜。" }
     ];
