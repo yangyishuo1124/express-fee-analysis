@@ -1,0 +1,62 @@
+{
+  "rawCount": 6293,
+  "cleanedCount": 5853,
+  "analysisCount": 5820,
+  "outlierCount": 33,
+  "source": "01-cleaning/results/cleaned.csv",
+  "counts": {
+    "缺失": 237,
+    "重复": 186,
+    "日期": 218,
+    "数值": 125,
+    "类别": 188,
+    "异常": 61
+  },
+  "rejected": {
+    "date缺失": 118,
+    "日期无法确定": 31,
+    "company缺失": 120,
+    "金额未知或标点含义不明": 43,
+    "负费用": 28,
+    "同编号字段冲突，整组隔离": 28,
+    "同编号规范化后一致，保留第一次": 79
+  },
+  "distinctBeforeAfter": {
+    "id": [
+      6200,
+      5853
+    ],
+    "date": [
+      862,
+      699
+    ],
+    "company": [
+      36,
+      7
+    ],
+    "amount": [
+      372,
+      272
+    ],
+    "type": [
+      2,
+      2
+    ],
+    "remark": [
+      7,
+      7
+    ]
+  },
+  "comparison": {
+    "keep": {
+      "rows": 5853,
+      "total": "136506.7",
+      "mean": "23.3225"
+    },
+    "drop": {
+      "rows": 5820,
+      "total": "124956.7",
+      "mean": "21.4702"
+    }
+  }
+}
