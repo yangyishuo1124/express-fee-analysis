@@ -12,12 +12,12 @@ C 做异常对照必须用 `is_outlier`，不能用 `flags`；并需用 drop 表
 
 | 文件 | 用途 | 行数 | 总费用 |
 | --- | --- | ---: | ---: |
-| `../01-cleaning/results/cleaned.csv`（A 正式 keep 表） | 主表（B 统计输入） | 5853 | 136506.70 元 |
-| `../01-cleaning/results/cleaned_drop.csv`（A 正式 drop 表） | 对照表（排除 33 笔高额） | 5820 | 124956.70 元 |
+| `../01-cleaning/results/cleaned.csv`（A 正式表） | 主表（B 统计输入，keep） | 5853 | 136506.70 元 |
+| drop 对照（剔除 33 笔高额） | 脚本按 `is_outlier=1` 自动派生，仓库无独立 drop 文件 | 5820 | 124956.70 元 |
 | `outputs/供D调用的结构化数据.json` | B 的全部统计结果 + 口径 + 复核结论 | — | — |
 | `outputs/给C的待验证现象.md` | 由真实结果生成的 **5 组**待验证现象 | — | — |
 
-> 说明：`复核数据/cleaned_keep.csv`、`cleaned_drop.csv` 是 B 依 A 规则复现的本地核验表（未随包提交），仅用于复现 B 已公布的数字；C 侧请直接用 A 仓库的正式表，两套表总量已核对一致。
+> 说明：仓库 `01-cleaning/results/` 下当前只有 `cleaned.csv` 一份正式表；drop 口径由脚本按 `is_outlier=1` 派生，不存在独立的 `cleaned_drop.csv`。
 
 清洗表字段：`id,date,company,amount,type,remark,source_row,is_outlier,flags`。
 
@@ -56,20 +56,14 @@ C 做异常对照必须用 `is_outlier`，不能用 `flags`；并需用 drop 表
 
 ## 6. 复现命令
 
-在本地有 `复核数据/` 时（B 的核验环境）：
+仓库内通用命令（路径以 A 的实际目录为准）：
 
 ```bash
 cd 02-statistics
-python statistics.py --input 复核数据/cleaned_keep.csv --compare-input 复核数据/cleaned_drop.csv
+python statistics.py --input ../01-cleaning/results/cleaned.csv
 ```
 
-在仓库里（C 侧通用，路径以 A 的实际目录为准）：
-
-```bash
-cd 02-statistics
-python statistics.py --input ../01-cleaning/results/cleaned.csv \
-                     --compare-input ../01-cleaning/results/cleaned_drop.csv
-```
+drop 对照由脚本按 `is_outlier=1` 自动派生；`--compare-input` 仅在另有真实存在的方案 CSV 时才传入。
 
 验证点：5 项双路径复核全部通过（记录数 5853、合计 136506.70、均值 23.32、中位数 21.40）。
 

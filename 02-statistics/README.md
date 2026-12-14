@@ -32,7 +32,7 @@
 | `清洗方案对比.md` | keep/drop 真实对比 + 采用 keep 的理由（决策文档） | 已完成 |
 | `数据接口说明.md` | 给 D 的 JSON 字段说明与读取示例 | 已完成 |
 | `与C的交接说明.md` | 统计确认交接、is_outlier 用法、5 组待验证现象 | 已完成 |
-| `提交清单.md` | 交上去的文件、待补内容、Commit 建议 | 已完成 |
+| `提交清单.md` | 交上去的文件清单、提交状态、Commit 建议 | 已完成 |
 | `提交说明.md` | 本包的边界与剩余待办 | 已完成 |
 | `最终核验与标注.md` | 三遍核验记录与本轮问题修正清单 | 已完成 |
 | `过程记录.md` | 第 8 节：真实问题、AI 追问与质疑、自主决策、验证、协作（本人撰写） | 已完成 |
@@ -64,20 +64,16 @@
 ```bash
 cd 02-statistics
 
-# 1）正式输入：A 仓库的清洗表（当前版本仅此一条必需，无第三方依赖）
+# 唯一必需命令：A 仓库的正式清洗表（仓库 01-cleaning/results/ 下当前只有这一份 CSV，无第三方依赖）
 python statistics.py --input ../01-cleaning/results/cleaned.csv
 
-# 2）同时比较 A 的 drop 对照方案
-python statistics.py --input ../01-cleaning/results/cleaned.csv \
-                     --compare-input ../01-cleaning/results/cleaned_drop.csv
-
-# 3）现场验收：改变筛选条件后重跑
+# 现场验收：改变筛选条件后重跑
 python statistics.py --input ../01-cleaning/results/cleaned.csv --month 2025-03 --type 寄件
 ```
 
-- 本地若保留复现表，把 `--input` 换成 `复核数据/cleaned_keep.csv`、`--compare-input` 换成 `复核数据/cleaned_drop.csv` 即可，结果应与仓库正式表一致（5853 行 / 136506.70 元）。
+- drop 对照不需要独立输入文件：脚本自动按输入表 `is_outlier=1` 剔除 33 条高额记录，派生 drop 对照（5820 条 / 124956.70 元），`outputs/清洗方案对比.md` 由真实数字生成。
+- `--compare-input` 仅在手头另有一套**真实存在**的清洗方案 CSV 时才使用；仓库 `01-cleaning/results/` 下当前**没有** `cleaned_drop.csv`，命令示例不要引用该文件。
 - 月份参数必须是 `YYYY-MM` 两位格式。
-- 未指定 `--compare-input` 时，脚本自动按输入表的 `is_outlier=1` 派生出 drop 对照，`outputs/清洗方案对比.md` 仍会生成真实数字。
 - 重跑会保留 `outputs/复核记录.md` 中已填好的 Excel 人工复核栏，不会被模板覆盖。
 - 若双路径复核不通过，脚本会停止输出并打印不通过的指标，不会写出看似正确的结果。
 - `--outdir` 可指定输出目录；默认写 `outputs/`，同时把给 D 的 `stat_result*.json` 复制一份到 `output/`（D 的 `compare_with_b.py` 约定路径）。
@@ -105,11 +101,11 @@ git push origin task/b-statistics
 
 ## 五、验收自检清单
 
-- [ ] `statistics.py` 可现场改筛选条件重跑
-- [ ] `指标说明.md` 写清分母、筛选、单位、缺失值口径
+- [x] `statistics.py` 可现场改筛选条件重跑（`--month` / `--company` / `--type`）
+- [x] `指标说明.md` 写清分母、筛选、单位、缺失值口径
 - [x] `outputs/复核记录.md` 双路径复核通过，Excel 栏已填真实结果（差异均为 0）
-- [ ] `outputs/供D调用的结构化数据.json` 可被 D 直接读取，且 `meta.input_csv` 为相对路径
-- [ ] 已比较 A 两套清洗方案并解释差异
-- [ ] 已向 C 提交 ≥3 个待验证现象（本次 5 组）
+- [x] `outputs/供D调用的结构化数据.json` 可被 D 直接读取，且 `meta.input_csv` 为相对路径
+- [x] 已比较 A 两套清洗方案并解释差异
+- [x] 已向 C 提交 ≥3 个待验证现象（本次 5 组）
 - [x] `过程记录.md` 已补齐并放在本目录
-- [ ] Issue #2、3 次 Commit、PR 审核记录齐全
+- [x] Issue #2 评论、Commit 记录、PR #10 审核记录齐全

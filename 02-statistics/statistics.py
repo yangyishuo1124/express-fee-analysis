@@ -12,8 +12,8 @@
 4. 仅使用 Python 标准库，普通环境可直接运行。
 
 用法示例：
-    python statistics.py --input ../01-cleaning/cleaned.csv --month 2024-03
-    python statistics.py --input ../01-cleaning/cleaned.csv --compare-input ../01-cleaning/cleaned_scheme2.csv
+    python statistics.py --input ../01-cleaning/results/cleaned.csv
+    python statistics.py --input ../01-cleaning/results/cleaned.csv --month 2025-03
 """
 
 from __future__ import annotations
@@ -795,6 +795,7 @@ def main():
     input_csv = args.input or config.get("input_csv", "")
     if not input_csv:
         candidates = [
+            os.path.join(BASE_DIR, "..", "01-cleaning", "results", "cleaned.csv"),
             os.path.join(BASE_DIR, "..", "01-cleaning", "cleaned.csv"),
             os.path.join(BASE_DIR, "..", "01-cleaning", "清洗后数据.csv"),
             os.path.join(BASE_DIR, "..", "data", "raw", "data.csv")

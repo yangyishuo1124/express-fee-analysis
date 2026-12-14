@@ -71,7 +71,16 @@ cd 02-statistics
 python statistics.py --input ../01-cleaning/results/cleaned.csv
 ```
 
-输出后 D 可直接跑 `04-dashboard/src/compare_with_b.py`（它会在 `02-statistics/output/stat_result.json` 找到文件）。若 D 要对 5820 口径，把脚本指向 `stat_result_drop.json` 即可，或按下面的差异表核对：
+D 在 `04-dashboard/src` 目录下对账，**对 5820（drop）口径时显式传入 drop 文件**：
+
+```bash
+cd 04-dashboard/src
+python compare_with_b.py ../../02-statistics/output/stat_result_drop.json
+```
+
+- 不带参数时，脚本默认读 `02-statistics/output/stat_result.json`（keep 5853），与 D 的 5820 页面会显示不一致——这是两档样本的口径差，不是算错；对 5820 必须显式传 `stat_result_drop.json`。
+- 是否把默认读取文件统一成 drop，由 B、D 与组长协商；B 不擅自把 keep 主方案改成 drop，主视图口径留待组内定。
+- 逐项核对可用下面的差异表；双方确认结论以 Issue #2 中 D 的回复为准，确认链接附在 PR 评论里。
 
 | 若出现差异 | 先查这里 |
 | --- | --- |
