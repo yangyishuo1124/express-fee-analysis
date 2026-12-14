@@ -2,6 +2,8 @@
 
 > 任务书对应：第 4 节「成员B：统计与指标设计」、第 7 节「阶段交接与交叉复核」、第 11 节「GitHub 项目管理与提交规范」。
 > 统一仓库：`yangyishuo1124/express-fee-analysis` ／ 工作目录：`02-statistics/` ／ 分支：`task/b-statistics` ／ Issue：`#2`。
+>
+> **最终口径（组长在 Issue #4 定稿）**：统一使用 A 清洗后 **5853 条 keep**（136506.70 元 / 均值 23.32 / 中位数 21.40）；33 条 350 元高额记录保留并标记 `is_outlier=1`，不删除、不判错；5820 drop 仅作过程验证与差异溯源；company 缺失行继续按 A 的 `cleaned.csv` 隔离。B 给 D 的正式交接文件是 `output/stat_result.json`。
 
 ## 一、B 必须做的事（对照任务书逐条）
 
@@ -36,7 +38,7 @@
 | `提交说明.md` | 本包的边界与剩余待办 | 已完成 |
 | `最终核验与标注.md` | 三遍核验记录与本轮问题修正清单 | 已完成 |
 | `过程记录.md` | 第 8 节：真实问题、AI 追问与质疑、自主决策、验证、协作（本人撰写） | 已完成 |
-| `与D对账说明.md` | 与 D（5820 条）的逐项对账、差异原因、复跑方式 | 已完成 |
+| `与D对账说明.md` | 与 D 的逐项对账、差异原因、#4 定稿后的 keep 对账方式 | 已完成 |
 | `outputs/company_stats.csv` | 7 家公司记录数、占比、合计、均值、中位数、极值 | 已生成 |
 | `outputs/monthly_stats.csv` | 23 个月记录数与费用合计等 | 已生成 |
 | `outputs/amount_summary.csv` | 均值 23.32 / 最大 350 / 最小 8 / 中位数 21.4 / 合计 136506.70 | 已生成 |
@@ -47,9 +49,9 @@
 | `outputs/Excel复核表.xlsx` | Excel 复核工作簿（5 个公式及其结果，可现场打开） | 已生成 |
 | `outputs/Excel复核截图.png` | Excel 复核结果截图（复核证据） | 已生成 |
 | `outputs/type_stats.csv` | 寄件 / 收件两类的记录数、合计、均值、中位数 | 已生成 |
-| `outputs/stat_result.json` | 给 D 对账的结构化结果（keep 口径，5853） | 已生成 |
-| `outputs/stat_result_drop.json` | 给 D 对账的结构化结果（drop 口径，5820，与 D 页面一致） | 已生成 |
-| `output/stat_result.json`、`output/stat_result_drop.json` | 同上两份，沿用 D 脚本约定的 `02-statistics/output/` 路径 | 已生成 |
+| `outputs/stat_result.json` | **给 D 的正式交接文件**（keep 口径，5853，Issue #4 定稿） | 已生成 |
+| `outputs/stat_result_drop.json` | drop 对照（5820，仅过程验证，不作成品展示） | 已生成 |
+| `output/stat_result.json`、`output/stat_result_drop.json` | 同上两份，沿用 D 脚本约定的 `02-statistics/output/` 路径（前者为正式交接） | 已生成 |
 | `outputs/给C的待验证现象.md` | 5 组待验证现象（真实数据驱动） | 已生成 |
 | `outputs/清洗方案对比.json` / `.md` | keep/drop 差异（解释由脚本按实际数字生成） | 已生成 |
 | `outputs/run_log.txt` | 输入路径、SHA-256、行数、未归月/金额缺失行数、筛选条件、复核结论 | 已生成 |
